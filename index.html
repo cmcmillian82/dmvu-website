@@ -318,6 +318,16 @@ a.team{text-decoration:none;color:inherit;display:block;padding:18px 18px 16px}
 .coach b{display:block;font:26px "Bebas Neue";letter-spacing:.02em}
 .coach span{font:600 14px Teko,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .empty-note{color:var(--mute);font-size:14.5px}
+.tp-show{position:relative;margin-top:22px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:4/3;max-height:640px;box-shadow:0 0 70px -30px var(--tc)}
+.tp-show img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease;cursor:zoom-in}
+.tp-show img.on{opacity:1}
+.tp-show .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));font:600 20px Teko,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.tp-show .dots{position:absolute;right:16px;bottom:18px;display:flex;gap:7px}
+.tp-show .dots button{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.4);padding:0;cursor:pointer}
+.tp-show .dots button.on{background:var(--tc)}
+.tp-show .arr{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
+.tp-show .arr.l{left:12px}.tp-show .arr.r{right:12px}
+@media(max-width:860px){.tp-show .cap{font-size:16px;padding:30px 14px 34px}.tp-show .dots{left:0;right:0;justify-content:center;bottom:12px}}
 .tp-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tp-full{grid-column:1/-1}
 .tp-nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
@@ -1028,7 +1038,7 @@ const TEAM_INFO={
  "4U":{coaches:[["Coach Rico","Head Coach"]],acc:["4U flag football: the first step into DMVU"]},
  "5U":{coaches:[["Coach Mook","Head Coach"]],acc:["5U flag football: learning the game the DMVU way"]},
  "6U":{coaches:[["Coach Will","Head Coach"]],acc:["6U tackle: the youngest DMVU tackle squad"]},
- "7U":{coaches:[["Coach Wells","Head Coach"]],record:"14-0 in 2026",acc:["2026 AYF national champions","Undefeated 2026 season: 14-0","Did not allow a single point all season","2026 Maryland AYF state champions","2026 conference champions"]},
+ "7U":{coaches:[["Coach Wells","Head Coach"]],record:"14-0 in 2026",acc:["2026 AYF national champions","Undefeated 2026 season: 14-0","Did not allow a single point all season","2026 Maryland AYF state champions","2026 conference champions"],slides:[["assets/difference-nationals-1.webp","Coaches and players with the AYF national championship trophy"],["assets/difference-nationals-2.webp","The Difference, 2026 AYF national champions"],["assets/difference-nationals-3.webp","Champions pose, trophy front and center"],["assets/difference-nationals-4.webp","The Difference coaching staff"],["assets/difference-nationals-5.webp","Medals, bottles and the trophy"],["assets/difference-nationals-6.webp","The full Difference squad and staff celebrating nationals"]]},
  "8U":{coaches:[["Coach Fattz","Head Coach"]],acc:["2026 AYF national champions","3x Maryland AYF state champions","2026 conference champions"]},
  "9U":{coaches:[["Johnnie Graves","Head Coach"]],record:"74-4 over three seasons",acc:["3x AYF national champions: three straight titles","2026 AYF national champions","74-4 over three seasons entering 2026 Nationals","3x Maryland AYF state champions","2026 conference champions"]},
  "10U":{coaches:[["Coach Cortez","2026 Head Coach"]],acc:["10U tackle, building toward a strong 11U run next season"]},
@@ -1106,6 +1116,7 @@ function renderTeamPage(t){
    <p class="tp-line">${esc(t.line)}</p>
    <div class="tp-chips"><span class="tp-chip">${esc(t.badge)}</span>${info.record?`<span class="tp-chip ghost">${esc(info.record)}</span>`:""}${info.ig?`<a class="tp-chip ghost" style="text-decoration:none" href="https://instagram.com/${info.ig}" target="_blank" rel="noopener">@${info.ig}</a>`:""}</div>
   </div></div>
+  ${info.slides&&info.slides.length?`<div class="tp-show" id="tpShow">${info.slides.map(([src,c],k)=>`<img src="${src}" alt="${esc(c)}" class="${k?"":"on"}" ${k?'loading="lazy"':""}>`).join("")}<div class="cap">${esc(info.slides[0][1])}</div><button class="arr l" aria-label="Previous photo">&lsaquo;</button><button class="arr r" aria-label="Next photo">&rsaquo;</button><div class="dots">${info.slides.map((_,k)=>`<button class="${k?"":"on"}" aria-label="Photo ${k+1}"></button>`).join("")}</div></div>`:""}
   <div class="tp-grid">
    <div class="tp-box"><h3>Accomplishments</h3>${info.acc&&info.acc.length?`<ul class="acc">${info.acc.map(a=>`<li>${esc(a)}</li>`).join("")}</ul>`:'<p class="empty-note">Season highlights coming soon.</p>'}</div>
    <div class="tp-box"><h3>Coaching Staff</h3>${info.coaches&&info.coaches.length?info.coaches.map(([n,r])=>`<div class="coach"><div class="l-mono">${initials2(n)}</div><div><b>${esc(n)}</b><span>${esc(r)}</span></div></div>`).join(""):'<p class="empty-note">Coaching staff coming soon.</p>'}</div>
@@ -1135,12 +1146,24 @@ function renderArchive(){
 function showPage(html){
  $("#homeView").hidden=true;const pv=$("#pageView");pv.hidden=false;pv.innerHTML=html;scrollTo({top:0,behavior:"instant"});
 }
+function initShow(info){
+ clearInterval(window._show);const box=$("#tpShow");if(!box)return;
+ const imgs=[...box.querySelectorAll("img")],dots=[...box.querySelectorAll(".dots button")],cap=box.querySelector(".cap");let i=0;
+ const go=n=>{i=(n+imgs.length)%imgs.length;imgs.forEach((m,k)=>m.classList.toggle("on",k===i));dots.forEach((d,k)=>d.classList.toggle("on",k===i));cap.textContent=info.slides[i][1]};
+ const start=()=>{clearInterval(window._show);window._show=setInterval(()=>{if(!document.body.contains(box))return clearInterval(window._show);go(i+1)},4500)};
+ dots.forEach((d,k)=>d.onclick=()=>{go(k);start()});
+ box.querySelector(".arr.l").onclick=()=>{go(i-1);start()};box.querySelector(".arr.r").onclick=()=>{go(i+1);start()};
+ let x0=null;box.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});
+ box.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));start()}x0=null});
+ imgs.forEach(m=>m.onclick=()=>window.open(m.src,"_blank"));
+ start();
+}
 function route(){
  const h=decodeURIComponent(location.hash.slice(1));
  closeLB();$("#links").classList.remove("open");
  if(h.startsWith("team-")){
   const t=TEAMS.find(x=>"team-"+x.logo===h);
-  if(t){showPage(renderTeamPage(t));document.title=tLabel(t)+" | DMVU Football";return}
+  if(t){showPage(renderTeamPage(t));initShow(TEAM_INFO[t.id]);document.title=tLabel(t)+" | DMVU Football";return}
  }
  if(h==="spotlight-archive"){
   showPage(renderArchive());document.title="Spotlight Archive | DMVU Football";
