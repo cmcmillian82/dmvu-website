@@ -480,6 +480,16 @@ footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);fo
 .toast.on{transform:translate(-50%,0)}
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
 .reveal.in{opacity:1;transform:none}
+
+/* Desktop: wide hero, text left, logo right */
+@media(min-width:861px){
+ .nav-in.wrap{max-width:1440px;padding:0 clamp(24px,4vw,56px)}
+ #hero .hero-in{max-width:1440px;padding:0 clamp(24px,4vw,56px);margin:0 auto}
+ #hero .hero-in>*{max-width:min(760px,56vw)}
+ #hero .hero-in h1{font-size:clamp(72px,9.4vw,160px)}
+ #hero .hero-in p{font-size:19px;max-width:600px}
+ .hero-logo{right:max(clamp(24px,4vw,56px),calc((100vw - 1440px)/2 + 56px));width:min(33vw,560px)}
+}
 </style>
 </head>
 <body>
