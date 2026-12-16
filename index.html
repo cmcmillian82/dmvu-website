@@ -490,6 +490,11 @@ footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);fo
  #hero .hero-in p{font-size:19px;max-width:600px}
  .hero-logo{right:max(clamp(24px,4vw,56px),calc((100vw - 1440px)/2 + 56px));width:min(33vw,560px)}
 }
+
+.natty{padding:34px 0 8px}
+.natty-in{max-width:1440px;margin:0 auto;padding:0 clamp(12px,4vw,56px)}
+.natty img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid rgba(245,184,27,.35);box-shadow:0 0 80px -30px rgba(245,184,27,.7),0 30px 60px -30px rgba(0,0,0,.8)}
+@media(max-width:860px){.natty{padding:22px 0 4px}.natty img{border-radius:12px}}
 </style>
 </head>
 <body>
@@ -538,6 +543,7 @@ footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);fo
 </header>
 
 <div class="ticker"><div class="live"><i></i>LIVE</div><div class="rail"><div id="tick"></div></div></div>
+<section class="natty" aria-label="Natty Land: 4 years, 7 national championships"><div class="natty-in"><picture><source media="(max-width:860px)" srcset="assets/natty-land-sm.webp"><img src="assets/natty-land.webp" alt="DMVU Natty Land: 4 years, 7 AYF national championships" width="2172" height="724" loading="lazy"></picture></div></section>
 
 <section id="teams">
   <div class="wrap">
