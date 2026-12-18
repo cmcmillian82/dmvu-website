@@ -157,14 +157,14 @@ select{flex:1;background:var(--bg);color:var(--text);border:1px solid var(--line
 
 /* SPOTLIGHT ROTATOR */
 #spotlight{background:linear-gradient(180deg,var(--bg),#0d0b05 50%,var(--bg))}
-.sp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.sp-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
 .sp-tab{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:12px;padding:12px 10px;font:700 13px Inter;cursor:pointer;text-align:left}
 .sp-tab.on{color:var(--text);border-color:#4a3a10}
 .sp-tab i{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--gold)}
 .sp-tab.on i{animation:spbar var(--dur) linear forwards}
 .sp-paused .sp-tab.on i{animation-play-state:paused}
 @keyframes spbar{to{width:100%}}
-@media(max-width:620px){.sp-tabs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.sp-tabs{grid-template-columns:repeat(2,1fr)}.sp-tab:last-child:nth-child(odd){grid-column:1/-1}}
 .sp-stage{perspective:1400px;position:relative}
 .sp-card{display:grid;grid-template-columns:340px 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;min-height:400px;transform-origin:50% 50%;backface-visibility:hidden}
 .sp-card.out{animation:spOut .45s ease-in forwards}
@@ -495,6 +495,7 @@ footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);fo
 .natty-in{max-width:1440px;margin:0 auto;padding:0 clamp(12px,4vw,56px)}
 .natty img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid rgba(245,184,27,.35);box-shadow:0 0 80px -30px rgba(245,184,27,.7),0 30px 60px -30px rgba(0,0,0,.8)}
 @media(max-width:860px){.natty{padding:22px 0 4px}.natty img{border-radius:12px}}
+.sp-photo .sp-logo{position:absolute;left:14px;bottom:14px;width:clamp(110px,38%,170px);height:auto;border-radius:10px;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 24px rgba(0,0,0,.6);z-index:3;object-fit:contain}
 </style>
 </head>
 <body>
@@ -560,7 +561,7 @@ footer{border-top:1px solid var(--line);padding:50px 0 30px;color:var(--mute);fo
   <div class="wrap">
     <div class="sec-head reveal" style="--c:var(--purple);--glow:rgba(155,77,255,.45)">
       <div><div class="eyebrow">This Week at DMVU</div><h2>Spotlight</h2></div>
-      <p class="sub">Recognizing the people who set The Standard: our team moms, players, teams, and coaches.</p>
+      <p class="sub">Recognizing the people who set The Standard: our team moms, players, teams, coaches, and the people who capture it all.</p>
     </div>
     <div id="spWrap" style="--dur:7s">
       <div class="sp-tabs" id="spTabs" role="tablist"></div>
@@ -962,7 +963,10 @@ const SPOTLIGHT=[
   stats:[["2026","National Champs"],["3x","State Champs"],["34","Players"]],photo:"assets/no-limit.webp",contain:true},
  {key:"coach",tab:"Coach of the Week",kicker:"Coach of the Week",week:"Week of Nov 16, 2026",name:"Johnnie Graves",role:"Head Coach",team:"9U NWO",teamId:"9U",photo:"assets/coach-graves.webp",
   quote:"Coach Graves led NWO to a third Maryland AYF state championship and a third straight AYF national title.",
-  stats:[["9U","NWO Head Coach"],["3x","State Champs"],["3x","National Champs"]]}
+  stats:[["9U","NWO Head Coach"],["3x","State Champs"],["3x","National Champs"]]},
+ {key:"media",tab:"DMVU Media Spotlight",kicker:"DMVU Media Spotlight",week:"December 2026",name:"Erika Higan",role:"Photographer",team:"EH Digital Creations",teamId:"All",photo:"assets/media-erika.webp",logo:"assets/eh-digital-logo.webp",
+  quote:"Thank you to Erika Higan of EH Digital Creations for capturing our game days. From the sideline to the trophy stage at nationals, her photos let our players, families and supporters relive every moment of this historic season. DMVU appreciates you.",
+  stats:[["Game Day","Photography"],["Nationals","Coverage"],["EH","Digital Creations"]]}
 ];
 (function(){
   const DUR=7000;let idx=0,timer=null,paused=false,busy=false;
@@ -971,7 +975,7 @@ const SPOTLIGHT=[
   tabs.innerHTML=SPOTLIGHT.map((x,i)=>`<button class="sp-tab" role="tab" data-i="${i}">${x.tab}<i></i></button>`).join("");
   function paint(i){
     const x=SPOTLIGHT[i];
-    card.innerHTML=`<div class="sp-photo">${x.photo?`<img src="${x.photo}" alt="${esc(x.name)}" style="${x.contain?"object-fit:contain;padding:28px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))":""}">`:`<div class="ring">${esc(x.init||initials(x.name))}</div>`}<div class="num">${String(i+1).padStart(2,"0")}</div></div>
+    card.innerHTML=`<div class="sp-photo">${x.photo?`<img src="${x.photo}" alt="${esc(x.name)}" style="${x.contain?"object-fit:contain;padding:28px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))":""}">`:`<div class="ring">${esc(x.init||initials(x.name))}</div>`}${x.logo?`<img class="sp-logo" src="${x.logo}" alt="">`:""}<div class="num">${String(i+1).padStart(2,"0")}</div></div>
     <div class="sp-body"><div class="sp-kicker"><span class="badge" style="margin:0">${x.kicker}</span><span class="sp-week">${x.week}</span></div>
     <h3>${esc(x.name)}</h3><div class="sp-role">${esc(x.role)} &middot; ${esc(x.team)}</div>
     <blockquote>${esc(x.quote)}</blockquote>
